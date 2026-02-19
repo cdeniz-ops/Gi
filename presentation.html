@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive GI Anatomy Presentation</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:rgba(255,255,255,.07); --border:rgba(255,255,255,.14);
+      --text:#eef2ff; --muted:rgba(238,242,255,.75); --accent:#6d5efc;
+      --ok:#7CFFB2; --no:#FF7C9B;
+    }
+    body{ margin:0; font-family:system-ui,-apple-system,Arial; background:var(--bg); color:var(--text); }
+    .wrap{ max-width:980px; margin:0 auto; padding:18px; }
+    .topbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0 14px; }
+    .pill{ display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px;
+      background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.12); }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .slides{ display:none; }
+    .slides.active{ display:block; }
+    h1,h2,h3{ margin:0 0 10px; }
+    p{ margin:0 0 10px; color:var(--muted); line-height:1.45; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    button{
+      border:0; border-radius:12px; padding:10px 14px; font-weight:700;
+      background:var(--accent); color:white; cursor:pointer;
+    }
+    button.secondary{ background:rgba(255,255,255,.14); }
+    button:disabled{ opacity:.5; cursor:not-allowed; }
+    .grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap:14px; align-items:start; }
+    @media (max-width: 860px){ .grid{ grid-template-columns:1fr; } }
+
+    .hint{ font-size:.95rem; color:rgba(238,242,255,.82); }
+    .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding:2px 6px; border-radius:8px;
+      border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.25); color:var(--text); }
+
+    /* Map */
+    .mapWrap{ padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.18); }
+    svg{ width:100%; height:auto; }
+    .org{ fill:rgba(109,94,252,.18); stroke:rgba(157,213,255,.55); stroke-width:2; cursor:pointer; }
+    .org:hover{ fill:rgba(109,94,252,.28); }
+    .org.active{ fill:rgba(124,255,178,.18); stroke:rgba(124,255,178,.8); }
+    .label{ fill:rgba(238,242,255,.95); font-size:14px; font-weight:700; pointer-events:none; }
+
+    .box{ padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); }
+    .dl{ margin:0; }
+    .dl dt{ font-weight:800; margin-top:10px; }
+    .dl dd{ margin:6px 0 0 0; color:var(--muted); }
+
+    /* Feedback */
+    .feedback{ margin-top:10px; font-weight:800; }
+    .ok{ color:var(--ok); }
+    .no{ color:var(--no); }
+
+    /* Order activity */
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .chip{
+      user-select:none;
+      padding:8px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(0,0,0,.20); color:rgba(238,242,255,.92);
+      cursor:pointer;
+    }
+    .chip.selected{ outline:2px solid rgba(157,213,255,.65); }
+    .orderLine{ margin-top:10px; padding:10px; border-radius:12px; border:1px dashed rgba(255,255,255,.22); color:rgba(238,242,255,.9); min-height:44px; }
+    .small{ font-size:.92rem; color:rgba(238,242,255,.74); }
+    a{ color:#9dd5ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="pill" id="progressPill">Slide 1 / 7</span>
+      <span class="pill">Score: <span id="score">0</span></span>
+      <span class="pill hint">Tip: Tap organ shapes to reveal details</span>
+    </div>
+
+    <!-- Slide 1 -->
+    <section class="slides active card" data-slide="1">
+      <h1>Gross Anatomy & Function of the GI System</h1>
+      <p>
+        This interactive mini-presentation covers the main GI tract + accessory organs, focusing on
+        <b>gross anatomy</b> (what it is/where it is) and <b>function</b> (what it does).
+      </p>
+      <div class="box">
+        <p class="hint"><b>Learning goals</b></p>
+        <ul style="margin:8px 0 0; color:rgba(238,242,255,.78); line-height:1.45;">
+          <li>Trace the path of food from mouth → anus</li>
+          <li>Describe what each region does (motility, digestion, absorption, elimination)</li>
+          <li>Connect accessory organs to digestion (liver, gallbladder, pancreas)</li>
+        </ul>
+      </div>
+      <div class="row">
+        <button onclick="nextSlide()">Next ➜</button>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slides card" data-slide="2">
+      <h2>Big Picture: What the GI System Does</h2>
+      <div class="box">
+        <dl class="dl">
+          <dt>1) Ingestion</dt>
+          <dd>Bring food in and begin mechanical + chemical processing.</dd>
+          <dt>2) Digestion</dt>
+          <dd>Break macromolecules into absorbable units (proteins → amino acids; carbs → sugars; fats → fatty acids/monoglycerides).</dd>
+          <dt>3) Absorption</dt>
+          <dd>Move nutrients, water, electrolytes into blood/lymph.</dd>
+          <dt>4) Elimination</dt>
+          <dd>Compact waste and expel it.</dd>
+        </dl>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="prevSlide()">← Back</button>
+        <button onclick="nextSlide()">Next ➜</button>
+      </div>
+    </section>
+
+    <!-- Slide 3: Interactive map -->
+    <section class="slides card" data-slide="3">
+      <h2>Tap the GI Tract Map</h2>
+      <p>Tap an organ/region to see its <b>gross anatomy</b> + <b>function</b>.</p>
+
+      <div class="grid">
+        <div class="mapWrap">
+          <!-- Simple schematic (not anatomically perfect, but good for learning structure/function) -->
+          <svg viewBox="0 0 640 420" role="img" aria-label="Simplified GI tract map">
+            <!-- Mouth/Pharynx -->
+            <rect class="org" id="org-mouth" x="40" y="40" width="120" height="50" rx="12"></rect>
+            <text class="label" x="60" y="72">Mouth</text>
+
+            <rect class="org" id="org-pharynx" x="180" y="40" width="120" height="50" rx="12"></rect>
+            <text class="label" x="195" y="72">Pharynx</text>
+
+            <!-- Esophagus -->
+            <rect class="org" id="org-esophagus" x="320" y="30" width="90" height="170" rx="18"></rect>
+            <text class="label" x="330" y="115">Esophagus</text>
+
+            <!-- Stomach -->
+            <rect class="org" id="org-stomach" x="430" y="120" width="160" height="90" rx="26"></rect>
+            <text class="label" x="458" y="170">Stomach</text>
+
+            <!-- Liver -->
+            <rect class="org" id="org-liver" x="430" y="40" width="160" height="60" rx="18"></rect>
+            <text class="label" x="490" y="78">Liver</text>
+
+            <!-- Gallbladder -->
+            <rect class="org" id="org-gallbladder" x="595" y="58" width="30" height="42" rx="10"></rect>
+            <text class="label" x="566" y="115">GB</text>
+
+            <!-- Pancreas -->
+            <rect class="org" id="org-pancreas" x="430" y="220" width="160" height="45" rx="16"></rect>
+            <text class="label" x="470" y="250">Pancreas</text>
+
+            <!-- Small intestine -->
+            <rect class="org" id="org-duodenum" x="430" y="280" width="160" height="45" rx="16"></rect>
+            <text class="label" x="452" y="310">Duodenum</text>
+
+            <rect class="org" id="org-jejunum" x="240" y="250" width="170" height="60" rx="18"></rect>
+            <text class="label" x="270" y="286">Jejunum</text>
+
+            <rect class="org" id="org-ileum" x="240" y="320" width="170" height="60" rx="18"></rect>
+            <text class="label" x="292" y="356">Ileum</text>
+
+            <!-- Large intestine -->
+            <rect class="org" id="org-cecum" x="180" y="330" width="50" height="50" rx="14"></rect>
+            <text class="label" x="188" y="360">Cecum</text>
+
+            <rect class="org" id="org-colon" x="40" y="250" width="120" height="130" rx="18"></rect>
+            <text class="label" x="60" y="320">Colon</text>
+
+            <rect class="org" id="org-rectum" x="40" y="390" width="120" height="25" rx="10"></rect>
+            <text class="label" x="62" y="409">Rectum/Anus</text>
+          </svg>
+
+          <p class="small" style="margin-top:10px;">
+            This is a simplified schematic to practice “what it is” + “what it does.”
+          </p>
+        </div>
+
+        <div class="box" id="infoBox">
+          <h3 id="infoTitle" style="margin:0 0 8px;">Tap an organ</h3>
+          <p id="infoText">You’ll see its gross anatomy and main functions here.</p>
+          <div class="box" style="margin-top:12px;">
+            <p class="hint" style="margin:0;"><b>Mini-check:</b> Which region is the primary site of nutrient absorption?</p>
+            <div class="row" style="margin-top:10px;">
+              <button class="secondary" onclick="mc('map', false)">Stomach</button>
+              <button class="secondary" onclick="mc('map', true)">Small intestine</button>
+              <button class="secondary" onclick="mc('map', false)">Rectum</button>
+            </div>
+            <div class="feedback" id="fb-map"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="secondary" onclick="prevSlide()">← Back</button>
+        <button onclick="nextSlide()">Next ➜</button>
+      </div>
+    </section>
+
+    <!-- Slide 4: Upper GI summary -->
+    <section class="slides card" data-slide="4">
+      <h2>Upper GI: Mouth → Stomach</h2>
+      <div class="box">
+        <dl class="dl">
+          <dt>Mouth</dt>
+          <dd><b>Gross anatomy:</b> oral cavity with teeth and tongue; salivary ducts open here.<br>
+              <b>Function:</b> chewing (mechanical), saliva lubricates + begins carb digestion (amylase).</dd>
+          <dt>Pharynx</dt>
+          <dd><b>Gross anatomy:</b> shared passageway (air + food); leads to esophagus.<br>
+              <b>Function:</b> swallowing coordination; moves bolus posteriorly.</dd>
+          <dt>Esophagus</dt>
+          <dd><b>Gross anatomy:</b> muscular tube from pharynx to stomach; passes through diaphragm.<br>
+              <b>Function:</b> peristalsis transports bolus; sphincters reduce reflux.</dd>
+          <dt>Stomach</dt>
+          <dd><b>Gross anatomy:</b> expandable sac; regions include fundus/body/antrum (gross divisions).<br>
+              <b>Function:</b> churns food → chyme; acid + enzymes start protein digestion; regulates emptying.</dd>
+        </dl>
+      </div>
+
+      <div class="box" style="margin-top:12px;">
+        <p class="hint"><b>Quick Quiz</b>: What is the stomach’s main “mechanical” job?</p>
+        <div class="row">
+          <button class="secondary" onclick="mc('upper', false)">Absorb most nutrients</button>
+          <button class="secondary" onclick="mc('upper', true)">Churn/mix into chyme</button>
+          <button class="secondary" onclick="mc('upper', false)">Store bile</button>
+        </div>
+        <div class="feedback" id="fb-upper"></div>
+      </div>
+
+      <div class="row">
+        <button class="secondary" onclick="prevSlide()">← Back</button>
+        <button onclick="nextSlide()">Next ➜</button>
+      </div>
+    </section>
+
+    <!-- Slide 5: Accessory organs -->
+    <section class="slides card" data-slide="5">
+      <h2>Accessory Organs: Liver, Gallbladder, Pancreas</h2>
+      <div class="box">
+        <dl class="dl">
+          <dt>Liver</dt>
+          <dd><b>Gross anatomy:</b> large organ in right upper abdomen under diaphragm.<br>
+              <b>Function:</b> makes bile; processes absorbed nutrients; detox; produces plasma proteins; stores glycogen/vitamins.</dd>
+          <dt>Gallbladder</dt>
+          <dd><b>Gross anatomy:</b> small sac under liver.<br>
+              <b>Function:</b> stores/concentrates bile; releases bile to help emulsify fats.</dd>
+          <dt>Pancreas</dt>
+          <dd><b>Gross anatomy:</b> elongated gland behind stomach (retroperitoneal).<br>
+              <b>Function:</b> exocrine enzymes (digest proteins/carbs/fats) + bicarbonate; endocrine hormones (insulin/glucagon).</dd>
+        </dl>
+      </div>
+
+      <div class="box" style="margin-top:12px;">
+        <p class="hint"><b>Tap-to-check</b>: Bile mainly helps digest…</p>
+        <div class="row">
+          <button class="secondary" onclick="mc('acc', true)">Fats (lipids)</button>
+          <button class="secondary" onclick="mc('acc', false)">DNA</button>
+          <button class="secondary" onclick="mc('acc', false)">Oxygen</button>
+        </div>
+        <div class="feedback" id="fb-acc"></div>
+      </div>
+
+      <div class="row">
+        <button class="secondary" onclick="prevSlide()">← Back</button>
+        <button onclick="nextSlide()">Next ➜</button>
+      </div>
+    </section>
+
+    <!-- Slide 6: Small + Large intestine -->
+    <section class="slides card" data-slide="6">
+      <h2>Small & Large Intestine</h2>
+      <div class="box">
+        <dl class="dl">
+          <dt>Duodenum</dt>
+          <dd><b>Gross anatomy:</b> first part of small intestine; receives bile + pancreatic secretions.<br>
+              <b>Function:</b> major chemical digestion; neutralizes acid; starts absorption.</dd>
+          <dt>Jejunum</dt>
+          <dd><b>Gross anatomy:</b> middle small intestine with lots of folds (high surface area).<br>
+              <b>Function:</b> primary site for nutrient absorption (carbs, amino acids, many vitamins/minerals).</dd>
+          <dt>Ileum</dt>
+          <dd><b>Gross anatomy:</b> distal small intestine; ends at ileocecal valve.<br>
+              <b>Function:</b> absorbs bile salts + vitamin B12; continues absorption.</dd>
+          <dt>Colon (large intestine)</dt>
+          <dd><b>Gross anatomy:</b> frames abdomen (ascending/transverse/descending/sigmoid).<br>
+              <b>Function:</b> absorbs water/electrolytes; forms feces; hosts gut microbiota.</dd>
+          <dt>Rectum/Anus</dt>
+          <dd><b>Gross anatomy:</b> terminal segment and outlet with sphincters.<br>
+              <b>Function:</b> stores feces and coordinates defecation.</dd>
+        </dl>
+      </div>
+
+      <div class="row">
+        <button class="secondary" onclick="prevSlide()">← Back</button>
+        <button onclick="nextSlide()">Next ➜</button>
+      </div>
+    </section>
+
+    <!-- Slide 7: Put in order + finish -->
+    <section class="slides card" data-slide="7">
+      <h2>Activity: Put the GI Path in Order</h2>
+      <p>Tap chips to build the correct path. Tap a chip again to remove it.</p>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="orderLine" id="orderLine">Your order will appear here…</div>
+      <div class="row">
+        <button onclick="checkOrder()">Check</button>
+        <button class="secondary" onclick="resetOrder()">Reset</button>
+      </div>
+      <div class="feedback" id="fb-order"></div>
+
+      <hr style="border-color: rgba(255,255,255,.12); margin:16px 0;">
+      <p class="hint"><b>Wrap-up</b>: Want me to add images, more quizzes, or make it match your assignment rubric?</p>
+
+      <div class="row">
+        <button class="secondary" onclick="prevSlide()">← Back</button>
+        <button class="secondary" onclick="restart()">Restart ⟲</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Slide system
+    let current = 1;
+    const total = 7;
+    let score = 0;
+    const answered = new Set();
+
+    function showSlide(n){
+      current = Math.max(1, Math.min(total, n));
+      document.querySelectorAll(".slides").forEach(s => s.classList.remove("active"));
+      document.querySelector(`.slides[data-slide="${current}"]`).classList.add("active");
+      document.getElementById("progressPill").textContent = `Slide ${current} / ${total}`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function nextSlide(){ showSlide(current + 1); }
+    function prevSlide(){ showSlide(current - 1); }
+
+    // Simple MC scoring (one point per section key)
+    function mc(key, isCorrect){
+      const fb = document.getElementById("fb-" + key);
+      if (answered.has(key)) return;
+
+      answered.add(key);
+      if (isCorrect){
+        score += 1;
+        fb.textContent = "✅ Correct!";
+        fb.className = "feedback ok";
+      } else {
+        fb.textContent = "❌ Not quite — try again mentally and review the slide.";
+        fb.className = "feedback no";
+      }
+      document.getElementById("score").textContent = score;
+    }
+
+    // Interactive map data
+    const organData = {
+      mouth: {
+        title: "Mouth",
+        text:
+          "<b>Gross anatomy:</b> Oral cavity with teeth and tongue; salivary ducts open here.<br>" +
+          "<b>Function:</b> Chewing + saliva to lubricate food; begins carbohydrate digestion (amylase)."
+      },
+      pharynx: {
+        title: "Pharynx",
+        text:
+          "<b>Gross anatomy:</b> Throat; shared passage for air and food; connects to esophagus.<br>" +
+          "<b>Function:</b> Swallowing coordination; moves bolus toward esophagus."
+      },
+      esophagus: {
+        title: "Esophagus",
+        text:
+          "<b>Gross anatomy:</b> Muscular tube; passes through diaphragm to stomach.<br>" +
+          "<b>Function:</b> Peristalsis transports bolus; sphincters reduce reflux."
+      },
+      stomach: {
+        title: "Stomach",
+        text:
+          "<b>Gross anatomy:</b> Expandable sac (fundus/body/antrum divisions).<br>" +
+          "<b>Function:</b> Churns food into chyme; acid + enzymes start protein digestion; controls emptying."
+      },
+      liver: {
+        title: "Liver",
+        text:
+          "<b>Gross anatomy:</b> Large right upper abdominal organ under diaphragm.<br>" +
+          "<b>Function:</b> Produces bile; metabolizes nutrients; detoxifies; stores glycogen/vitamins; makes plasma proteins."
+      },
+      gallbladder: {
+        title: "Gallbladder",
+        text:
+          "<b>Gross anatomy:</b> Small sac beneath liver.<br>" +
+          "<b>Function:</b> Stores and concentrates bile; releases bile to help emulsify fats."
+      },
+      pancreas: {
+        title: "Pancreas",
+        text:
+          "<b>Gross anatomy:</b> Elongated gland behind stomach.<br>" +
+          "<b>Function:</b> Enzymes + bicarbonate into duodenum; hormones (insulin/glucagon) into blood."
+      },
+      duodenum: {
+        title: "Duodenum",
+        text:
+          "<b>Gross anatomy:</b> First small intestine segment; receives bile + pancreatic juice.<br>" +
+          "<b>Function:</b> Major chemical digestion; neutralizes acid; begins absorption."
+      },
+      jejunum: {
+        title: "Jejunum",
+        text:
+          "<b>Gross anatomy:</b> Middle small intestine with high surface area folds.<br>" +
+          "<b>Function:</b> Primary site for nutrient absorption (many carbs/proteins, vitamins/minerals)."
+      },
+      ileum: {
+        title: "Ileum",
+        text:
+          "<b>Gross anatomy:</b> Distal small intestine; ends at ileocecal valve.<br>" +
+          "<b>Function:</b> Absorbs bile salts + vitamin B12; continues absorption."
+      },
+      cecum: {
+        title: "Cecum",
+        text:
+          "<b>Gross anatomy:</b> Pouch at start of large intestine (near appendix).<br>" +
+          "<b>Function:</b> Receives contents from ileum; begins large-intestine processing."
+      },
+      colon: {
+        title: "Colon (Large Intestine)",
+        text:
+          "<b>Gross anatomy:</b> Ascending/transverse/descending/sigmoid portions.<br>" +
+          "<b>Function:</b> Absorbs water/electrolytes; forms feces; supports microbiota."
+      },
+      rectum: {
+        title: "Rectum/Anus",
+        text:
+          "<b>Gross anatomy:</b> Terminal GI tract; outlet with sphincters.<br>" +
+          "<b>Function:</b> Stores feces; coordinates defecation."
+      }
+    };
+
+    function clearActive(){
+      document.querySelectorAll(".org").forEach(el => el.classList.remove("active"));
+    }
+
+    function attachMap(){
+      const ids = [
+        "mouth","pharynx","esophagus","stomach","liver","gallbladder",
+        "pancreas","duodenum","jejunum","ileum","cecum","colon","rectum"
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById("org-" + id);
+        el.addEventListener("click", () => {
+          clearActive();
+          el.classList.add("active");
+          document.getElementById("infoTitle").textContent = organData[id].title;
+          document.getElementById("infoText").innerHTML = organData[id].text;
+        });
+      });
+    }
+
+    // Order activity
+    const pathCorrect = ["Mouth","Pharynx","Esophagus","Stomach","Duodenum","Jejunum","Ileum","Cecum","Colon","Rectum/Anus"];
+    const options = [...pathCorrect].sort(() => Math.random() - 0.5);
+    let chosen = [];
+
+    function renderChips(){
+      const chips = document.getElementById("chips");
+      chips.innerHTML = "";
+      options.forEach(label => {
+        const btn = document.createElement("div");
+        btn.className = "chip" + (chosen.includes(label) ? " selected" : "");
+        btn.textContent = label;
+        btn.onclick = () => toggleChoice(label);
+        chips.appendChild(btn);
+      });
+      renderOrderLine();
+    }
+
+    function toggleChoice(label){
+      const i = chosen.indexOf(label);
+      if (i >= 0) chosen.splice(i,1);
+      else chosen.push(label);
+      renderChips();
+    }
+
+    function renderOrderLine(){
+      const line = document.getElementById("orderLine");
+      line.textContent = chosen.length ? chosen.join(" → ") : "Your order will appear here…";
+    }
+
+    function checkOrder(){
+      const fb = document.getElementById("fb-order");
+      const correct = chosen.join("|") === pathCorrect.join("|");
+      if (correct){
+        if (!answered.has("order")){
+          answered.add("order");
+          score += 2; // give 2 points for the bigger activity
+          document.getElementById("score").textContent = score;
+        }
+        fb.textContent = "✅ Perfect path! You traced the GI tract correctly.";
+        fb.className = "feedback ok";
+      } else {
+        fb.textContent = "❌ Not quite. Tip: Duodenum comes right after the stomach; colon is after cecum.";
+        fb.className = "feedback no";
+      }
+    }
+
+    function resetOrder(){
+      chosen = [];
+      document.getElementById("fb-order").textContent = "";
+      renderChips();
+    }
+
+    function restart(){
+      current = 1;
+      score = 0;
+      answered.clear();
+      document.getElementById("score").textContent = score;
+      ["map","upper","acc","order"].forEach(k => {
+        const fb = document.getElementById("fb-" + k);
+        if (fb) fb.textContent = "";
+      });
+      document.getElementById("infoTitle").textContent = "Tap an organ";
+      document.getElementById("infoText").textContent = "You’ll see its gross anatomy and main functions here.";
+      clearActive();
+      resetOrder();
+      showSlide(1);
+    }
+
+    // init
+    attachMap();
+    renderChips();
+  </script>
+</body>
+</html>
